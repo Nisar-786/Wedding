@@ -283,8 +283,13 @@ for(let i=0;i<14;i++){
 }
 
 /* RSVP */
+  let attend='';
+document.querySelectorAll('.att button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.att button').forEach(x=>x.classList.remove('sel'));
+  b.classList.add('sel'); attend=b.dataset.v;
+});
 const FORM_URL = "https://docs.google.com/forms/d/e/YOUR_FORM_ID/formResponse";
-const ENTRY = { name:"entry.111111", response:"entry.222222", guests:"entry.333333", message:"entry.444444" };
+const ENTRY = { name:"entry.477057217", response:"entry.311729447", guests:"entry.500158278", message:"entry.1583675014" };
 
 $('rsvpForm').onsubmit = e => {
   e.preventDefault();
