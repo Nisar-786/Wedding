@@ -283,26 +283,25 @@ for(let i=0;i<14;i++){
 }
 
 /* RSVP */
-let attend='';
-document.querySelectorAll('.att button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('.att button').forEach(x=>x.classList.remove('sel'));
-  b.classList.add('sel'); attend=b.dataset.v;
-});
+const FORM_URL = "https://docs.google.com/forms/d/e/YOUR_FORM_ID/formResponse";
+const ENTRY = { name:"entry.111111", response:"entry.222222", guests:"entry.333333", message:"entry.444444" };
+
 $('rsvpForm').onsubmit = e => {
   e.preventDefault();
   if(!attend){ alert('Please choose Joyfully Accept or Regretfully Decline'); return; }
-  const msg = `RSVP - ${G.first} & ${B.first}'s Nikah\nName: ${$('gName').value}\nResponse: ${attend}\nGuests: ${$('gCount').value}\nMessage: ${$('gMsg').value}`;
-  window.open(`https://wa.me/${INVITE.whatsappNumber}?text=${encodeURIComponent(msg)}`,'_blank');
-};
-$('shareBtn').onclick = () => {
-  const text = `Assalamu Alaikum! You are invited to ${G.first} & ${B.first}'s Nikah.`;
-  if(navigator.share) navigator.share({title:document.title,text,url:location.href}).catch(()=>{});
-  else window.open('https://wa.me/?text='+encodeURIComponent(text+' '+location.href),'_blank');
-};
-$('calBtn').onclick = () => {
-  const s = new Date(INVITE.weddingDateISO), e = new Date(s.getTime()+3*36e5);
-  const f = d => d.toISOString().replace(/[-:]|\.\d{3}/g,'');
-  window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(G.first+' & '+B.first+' Nikah')}&dates=${f(s)}/${f(e)}&location=${encodeURIComponent(INVITE.venue.name+', '+INVITE.venue.address)}`,'_blank');
+  const data = new FormData();
+  data.append(ENTRY.name, $('gName').value);
+  data.append(ENTRY.response, attend);
+  data.append(ENTRY.guests, $('gCount').value);
+  data.append(ENTRY.message, $('gMsg').value);
+  fetch(FORM_URL, {method:'POST', mode:'no-cors', body:data})
+    .then(() => {
+      alert('JazakAllah Khair! Your RSVP has been received.');
+      $('rsvpForm').reset();
+      document.querySelectorAll('.att button').forEach(x => x.classList.remove('sel'));
+      attend = '';
+    })
+    .catch(() => alert('Something went wrong. Please try again.'));
 };
 
 /* music */
