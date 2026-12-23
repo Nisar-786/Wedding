@@ -288,7 +288,7 @@ document.querySelectorAll('.att button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.att button').forEach(x=>x.classList.remove('sel'));
   b.classList.add('sel'); attend=b.dataset.v;
 });
-const FORM_URL = "https://forms.gle/R7ciM8aAGp7uCrUH9";
+const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScp-ml4OVzEVHiJLyTf1-G7P5nGKwODR0abBfszzUi8tcdxjw/viewform?usp=header";
 const ENTRY = { name:"entry.477057217", response:"entry.311729447", guests:"entry.500158278", message:"entry.1583675014" };
 
 $('rsvpForm').onsubmit = e => {
@@ -308,7 +308,16 @@ $('rsvpForm').onsubmit = e => {
     })
     .catch(() => alert('Something went wrong. Please try again.'));
 };
-
+$('shareBtn').onclick = () => {
+  const text = `Assalamu Alaikum! You are invited to ${G.first} & ${B.first}'s Wedding.`;
+  if(navigator.share) navigator.share({title:document.title,text,url:location.href}).catch(()=>{});
+  else window.open('https://wa.me/?text='+encodeURIComponent(text+' '+location.href),'_blank');
+};
+$('calBtn').onclick = () => {
+  const s = new Date(INVITE.weddingDateISO), e = new Date(s.getTime()+3*36e5);
+  const f = d => d.toISOString().replace(/[-:]|\.\d{3}/g,'');
+  window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(G.first+' & '+B.first+' Nikah')}&dates=${f(s)}/${f(e)}&location=${encodeURIComponent(INVITE.venue.name+', '+INVITE.venue.address)}`,'_blank');
+};
 /* music */
 const a=$('audio'), b=$('musicBtn');
 $('coverNames').textContent = `${G.first} & ${B.first}`;
