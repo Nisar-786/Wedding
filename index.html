@@ -62,7 +62,6 @@
   .bismillah{font-size:clamp(1.5rem,5vw,2.3rem);color:#8a6a24;line-height:1.7}
   .hero .label{color:#8a6a24;padding:6px 0 4px;font-size:.8rem}
   .hero h1{font-size:clamp(2.6rem,11vw,5rem);line-height:1.2;color:#3f4d2b}
-  .hero .of{font-size:.95rem;line-height:1.3;white-space:pre-line}
   .hero .amp{display:block;font-family:'Great Vibes',cursive;font-size:2rem;color:#a8842f;line-height:1.4}
   .chip{display:inline-block;border:1px solid #a8842f;padding:8px 20px;border-radius:40px;
     font-family:'Cinzel',serif;letter-spacing:.1em;font-size:.75rem;margin-top:16px;color:#6d5217}
@@ -152,8 +151,8 @@
   <div class="wrap">
     <div class="bismillah arabic intro">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
     <p class="label intro">We're getting married</p>
-    <div class="intro"><h1 class="script" id="groomName"></h1><p class="of" id="heroGroomOf"></p></div>
-    <div class="intro"><span class="amp">&amp;</span><h1 class="script" id="brideName"></h1><p class="of" id="heroBrideOf"></p></div>
+    <div class="intro"><h1 class="script" id="groomName"></h1></div>
+    <div class="intro"><span class="amp">&amp;</span><h1 class="script" id="brideName"></h1></div>
     <div class="intro"><div class="chip" id="heroDate"></div></div>
   </div>
   <canvas class="garden" id="garden" aria-hidden="true"></canvas>
@@ -239,7 +238,6 @@
   </div>
 </section>
 
-  
 <footer>
   <div class="dua arabic">بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ</div>
   <p>May Allah bless you both and unite you in goodness</p>
@@ -270,8 +268,6 @@ document.title = `${G.first} & ${B.first} - Wedding Invitation`;
 $('groomName').textContent = G.first; $('brideName').textContent = B.first;
 $('groomFull').textContent = G.full;  $('brideFull').textContent = B.full;
 $('groomParents').textContent = G.parents; $('brideParents').textContent = B.parents;
-$('heroGroomOf').textContent = 'Son of ' + G.parents.replace('\n',' ');
-$('heroBrideOf').textContent = 'Daughter of ' + B.parents.replace('\n',' ');
 $('heroDate').textContent = INVITE.weddingDateText;
 $('footNames').textContent = `${G.first} & ${B.first}`;
 $('footDate').textContent = INVITE.weddingDateText.split('•')[0].trim();
@@ -504,6 +500,7 @@ function drawCurtains(p){
   x.shadowOffsetX=7*DPR; x.drawImage(half,0,0);
   x.translate(curtains.width,0); x.scale(-1,1); x.shadowOffsetX=-7*DPR; x.drawImage(half,0,0);
 }
+
 /* ---------- top swags ---------- */
 function drawValance(){
   const cv=$('valance'), W=cv.clientWidth, H=cv.clientHeight; cv.width=W*DPR; cv.height=H*DPR;
