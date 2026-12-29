@@ -27,17 +27,19 @@
   .cover{position:fixed;inset:0;z-index:100;overflow:hidden;cursor:pointer}
   .cover.gone{display:none}
   .door{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;transition:transform 2s cubic-bezier(.7,0,.25,1);
-    background:radial-gradient(ellipse at 50% 45%,#8d9c6c 0%,#6d7d50 55%,#4d5c36 100%)}
+    background:radial-gradient(ellipse at 50% 45%,#97a27c 0%,#7f8b65 55%,#626e4b 100%)}
   .door.l{left:0;box-shadow:4px 0 18px rgba(0,0,0,.35)} .door.r{right:0;box-shadow:-4px 0 18px rgba(0,0,0,.35)}
   .door canvas.art{position:absolute;inset:0;width:100%;height:100%}
   .cover.open .door.l{transform:translateX(-102%)} .cover.open .door.r{transform:translateX(102%)}
   .cover.open{pointer-events:none}
-  .seal{position:absolute;top:50%;width:200px;height:220px;margin-top:-110px;z-index:2;border:0;background:none;cursor:pointer;
-    color:#7a5c1e;filter:drop-shadow(0 8px 12px rgba(0,0,0,.35))}
-  .door.l .seal{right:-100px} .door.r .seal{left:-100px}
+  .seal{position:absolute;top:50%;width:220px;height:300px;margin-top:-150px;z-index:2;border:0;background:none;cursor:pointer;
+    color:#6f5a24;filter:drop-shadow(2px 10px 12px rgba(20,28,10,.5))}
+  .door.l .seal{right:-110px} .door.r .seal{left:-110px}
   .seal canvas{position:absolute;inset:0;width:100%;height:100%}
-  .seal span{position:relative;display:block;font-family:'Cinzel',serif;font-size:.85rem;letter-spacing:.22em;line-height:2;text-transform:uppercase}
-  .seal .mono{font-family:'Great Vibes',cursive;font-size:2rem;text-transform:none;letter-spacing:0;line-height:1.5}
+  .seal span{position:absolute;left:0;right:0;text-align:center}
+  .seal .mono{top:88px} .seal .tap{top:159px}
+  .seal .mono{font-family:'Great Vibes',cursive;font-size:2.5rem;line-height:1.3;white-space:nowrap}
+  .seal .tap{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:1.15rem;letter-spacing:.12em;line-height:2.6;white-space:nowrap}
   .seal:focus-visible{outline:2px solid #fff;outline-offset:4px}
   .crescent{filter:brightness(0) invert(78%) sepia(45%) saturate(620%) brightness(95%)}
   .emblem {position: absolute;left:50%;transform:translateX(-50%);width:54px;z-index:3}
@@ -400,49 +402,74 @@ function ball(c,x,y,r,light,mid,dark){
 }
 
 /* ---------- doors and seal ---------- */
-function leaf(c,len,wid){
-  c.beginPath(); c.moveTo(0,0); c.quadraticCurveTo(len*.45,-wid,len,0); c.quadraticCurveTo(len*.45,wid,0,0); c.fillStyle='#fff'; c.fill();
-  c.beginPath(); c.moveTo(2,0); c.lineTo(len*.85,0); c.strokeStyle='#888'; c.lineWidth=1.6; c.stroke();
+function leaf(c,len,wid){                      // pointed leaf with midrib and side veins
+  c.beginPath(); c.moveTo(0,0); c.bezierCurveTo(len*.2,-wid,len*.62,-wid*.85,len,0); c.bezierCurveTo(len*.62,wid*.85,len*.2,wid,0,0);
+  c.fillStyle='#b4b4b4'; c.fill(); c.strokeStyle='#fff'; c.lineWidth=1.3; c.stroke();
+  c.strokeStyle='#555'; c.lineWidth=1; c.beginPath(); c.moveTo(0,0); c.lineTo(len*.86,0);
+  for(let v=.2;v<.7;v+=.16) for(const d of [-1,1]){ c.moveTo(len*v,0); c.quadraticCurveTo(len*(v+.1),d*wid*.2,len*(v+.18),d*wid*.45); }
+  c.stroke();
+}
+function blossom(c,x,y,r){                     // five-petal jasmine
+  c.save(); c.translate(x,y); c.fillStyle='#ddd';
+  for(let i=0;i<5;i++){ c.rotate(Math.PI*.4); c.beginPath(); c.ellipse(r*.62,0,r*.6,r*.32,0,0,7); c.fill(); }
+  c.fillStyle='#666'; c.beginPath(); c.arc(0,0,r*.2,0,7); c.fill(); c.restore();
 }
 function sprig(c,x,y,rot,k){
   c.save(); c.translate(x,y); c.rotate(rot*Math.PI/180); c.scale(k,k);
-  c.strokeStyle='#ddd'; c.lineWidth=3; c.beginPath(); c.moveTo(0,30); c.quadraticCurveTo(7,-30,0,-86); c.stroke();
-  for(let i=0;i<5;i++) for(const s of [-1,1]){ c.save(); c.translate(3,8-i*19); c.rotate(-Math.PI/2+s*(.85-i*.04)); leaf(c,36-i*2,12); c.restore(); }
-  c.translate(0,-84); c.rotate(-Math.PI/2); leaf(c,30,10); c.restore();
+  c.strokeStyle='#ccc'; c.lineWidth=2.6; c.lineCap='round';
+  c.beginPath(); c.moveTo(-6,62); c.quadraticCurveTo(12,0,0,-58); c.moveTo(3,18); c.quadraticCurveTo(24,6,32,-22); c.stroke();
+  [[0,34,-155,42],[5,26,-18,44],[5,0,-148,46],[5,-10,-35,30],[3,-30,-142,40],[1,-54,-92,44],[1,-48,-40,36]]
+    .forEach(([px,py,a,l])=>{ c.save(); c.translate(px,py); c.rotate(a*Math.PI/180); leaf(c,l,l*.34); c.restore(); });
+  blossom(c,34,-27,9); blossom(c,23,-40,6.5); blossom(c,40,-12,5);
+  c.restore();
 }
 function paintDoor(cv,i){
   const W=cv.clientWidth||innerWidth/2, H=cv.clientHeight||innerHeight, s=Math.min(DPR,1.5);
   const m=mk(W*s,H*s), c=m.getContext('2d'); c.scale(s,s);
   c.fillStyle='#000'; c.fillRect(0,0,W,H);
-  const k=clamp(Math.min(W/190,H/720),.8,1.5);
-  [[.2,.2,35,1],[.72,.13,-40,.85],[.76,.37,28,.75],[.28,.45,-25,.7],[.22,.82,-30,1.1],[.72,.74,40,.9],[.55,.98,-10,1]]
+  const k=clamp(Math.min(W/190,H/720),.85,1.6);
+  [[.2,.09,38,1.1],[.74,.22,-28,.85],[.2,.37,-42,.95],[.12,.62,24,.9],[.7,.77,-36,1.05],[.18,.91,34,1.1]]
     .forEach(([x,y,r,z])=>sprig(c,(i?1-x:x)*W,y*H,i?-r:r,z*k));
-  const art=relief(m,{soft:Math.round(1.6*s),depth:5.5,drop:Math.round(4*s),grain:13,shine:25,cx:i?0:1,color:h=>[108+h*26,124+h*28,80+h*16]});
+  const art=relief(m,{soft:Math.round(s),depth:3.2,drop:Math.round(2*s),grain:15,shine:14,cx:i?0:1,color:h=>[124+h*26,137+h*25,99+h*20]});
   cv.width=art.width; cv.height=art.height; const x=cv.getContext('2d'); x.drawImage(art,0,0);
-  const bw=12*s, bx=i?0:art.width-bw, g=x.createLinearGradient(bx,0,bx+bw,0);       // gold edge
-  [[0,'#5d4416'],[.28,'#c9a24f'],[.45,'#fff0bd'],[.65,'#b58b37'],[1,'#4f390f']].forEach(q=>g.addColorStop(...q));
+  const bw=6*s, bx=i?0:art.width-bw, g=x.createLinearGradient(bx,0,bx+bw,0);       // slim gold edge
+  [[0,'#6b511f'],[.4,'#f6e3a8'],[.7,'#b9933f'],[1,'#5a4318']].forEach(q=>g.addColorStop(...q));
   x.fillStyle=g; x.fillRect(bx,0,bw,art.height);
 }
-function paintSeal(cv){
-  const s=2, m=mk(200*s,220*s), c=m.getContext('2d'); c.scale(s,s);
-  const shape=(r,n,bulge)=>{ c.beginPath(); for(let i=0;i<=n;i++){ const t=i/n*2*Math.PI, q=(i-.5)/n*2*Math.PI;
-    const x=100+Math.cos(t)*r, y=110+Math.sin(t)*r*1.1;
-    i?c.quadraticCurveTo(100+Math.cos(q)*(r+bulge),110+Math.sin(q)*(r+bulge)*1.1,x,y):c.moveTo(x,y); } c.closePath(); };
-  const oval=(r,col,lw)=>{ c.beginPath(); c.ellipse(100,110,r,r*1.11,0,0,7); if(lw){c.strokeStyle=col;c.lineWidth=lw;c.stroke();}else{c.fillStyle=col;c.fill();} };
-  shape(82,18,14); c.fillStyle='#999'; c.fill();
-  shape(75,18,12); c.strokeStyle='#fff'; c.lineWidth=5; c.stroke();
-  oval(64,'#fff',5); oval(57,'#777');
-  for(let i=0;i<36;i++){ const t=i/36*2*Math.PI; c.fillStyle='#fff'; c.beginPath(); c.arc(100+Math.cos(t)*70,110+Math.sin(t)*77,2.2,0,7); c.fill(); }
-  const art=relief(m,{soft:4,depth:9,drop:0,grain:7,shine:14,cx:.45,color:h=>h>.75?[206,172,98]:[236,222,192]});
-  cv.width=art.width; cv.height=art.height; const x=cv.getContext('2d');
-  x.drawImage(art,0,0); x.globalCompositeOperation='destination-in'; x.drawImage(m,0,0);
-  x.globalCompositeOperation='destination-over'; x.fillStyle='#8f6d2c'; x.save(); x.scale(s,s);
-  c.beginPath(); x.translate(0,3); x.beginPath(); x.ellipse(100,110,82,91,0,0,7); x.fill(); x.restore();
+function paintSeal(cv){                        // arched (mihrab) plaque with crescent and pearls
+  const s=Math.max(2,DPR); cv.width=220*s; cv.height=300*s; const c=cv.getContext('2d'); c.scale(s,s);
+  const arch=(inset)=>{ const k=1-inset/105, kh=1-inset/148;
+    c.save(); c.translate(110,150); c.scale(k,kh); c.translate(-110,-150); c.beginPath(); c.moveTo(110,3);
+    c.bezierCurveTo(113,24,135,31,160,42); c.bezierCurveTo(195,58,211,82,211,112); c.lineTo(211,188);
+    c.bezierCurveTo(211,218,195,242,160,258); c.bezierCurveTo(135,269,113,276,110,297);
+    c.bezierCurveTo(107,276,85,269,60,258); c.bezierCurveTo(25,242,9,218,9,188); c.lineTo(9,112);
+    c.bezierCurveTo(9,82,25,58,60,42); c.bezierCurveTo(85,31,107,24,110,3); c.closePath(); c.restore(); };
+  const gold=c.createLinearGradient(0,0,220,300);
+  [[0,'#8a6a24'],[.25,'#e8cf8a'],[.5,'#a8842f'],[.75,'#f0dca0'],[1,'#7c5c1c']].forEach(q=>gold.addColorStop(...q));
+  const paper=c.createRadialGradient(90,100,20,110,150,190);
+  paper.addColorStop(0,'#fffaec'); paper.addColorStop(.7,'#f0e4c6'); paper.addColorStop(1,'#d9c79d');
+  arch(0); c.fillStyle=gold; c.fill(); arch(3); c.fillStyle=paper; c.fill();
+  c.strokeStyle=gold; arch(10); c.lineWidth=2.2; c.stroke(); arch(15); c.lineWidth=.8; c.stroke();
+  const m=mk(40*s,40*s), mc=m.getContext('2d'); mc.scale(s,s);      // crescent
+  mc.fillStyle='#a8842f'; mc.beginPath(); mc.arc(20,20,13,0,7); mc.fill();
+  mc.globalCompositeOperation='destination-out'; mc.beginPath(); mc.arc(25,17,11,0,7); mc.fill();
+  c.drawImage(m,88,37,40,40);
+  c.fillStyle='#a8842f'; c.beginPath();
+  for(let i=0;i<10;i++){ const a=i*Math.PI/5-Math.PI/2, r=i%2?2.2:5.5; c.lineTo(119+Math.cos(a)*r,53+Math.sin(a)*r); } c.fill();
+  for(const y of [158,208]){ c.strokeStyle='#a8842f'; c.lineWidth=.9; c.beginPath();
+    c.moveTo(56,y); c.lineTo(100,y); c.moveTo(120,y); c.lineTo(164,y); c.stroke();
+    c.beginPath(); c.moveTo(110,y-5); c.lineTo(115,y); c.lineTo(110,y+5); c.lineTo(105,y); c.fill(); }
+  for(const d of [-1,1]){ c.save(); c.translate(110,249); c.scale(d,1);      // leaf spray
+    for(const [px,a,l] of [[2,-.5,17],[9,.25,15],[2,-1.25,13]]){ c.save(); c.translate(px,0); c.rotate(a);
+      c.beginPath(); c.moveTo(0,0); c.quadraticCurveTo(l*.5,-l*.35,l,0); c.quadraticCurveTo(l*.5,l*.35,0,0); c.fill(); c.restore(); }
+    c.restore(); }
+  for(const y of [20,280]){ ball(c,110,y,5.5,'#fff','#f1e6c9','#a58d5c'); }
+  for(const x of [15,205]) ball(c,x,150,4.5,'#fff','#f1e6c9','#a58d5c');
 }
 document.querySelectorAll('.door').forEach((door,i)=>{
   door.innerHTML=`<canvas class="art"></canvas>
     <button type="button" class="seal" ${i?'tabindex="-1" aria-hidden="true"':'aria-label="Tap to open the invitation"'}>
-      <canvas></canvas><span class="mono">${G.first[0]} &amp; ${B.first[0]}</span><span>Tap to<br>open</span></button>`;
+      <canvas></canvas><span class="mono">${G.first[0]} &amp; ${B.first[0]}</span><span class="tap">TAP TO OPEN</span></button>`;
   paintSeal(door.querySelector('.seal canvas'));
 });
 
@@ -574,6 +601,7 @@ function paintAll(){
   document.querySelectorAll('.door canvas.art').forEach(paintDoor);
   drawCurtains(drawn); drawValance(); drawGarden();
 }
+document.body.style.overflow='hidden';
 paintAll();
 let rw=innerWidth, rt;
 addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(innerWidth===rw) return; rw=innerWidth;
