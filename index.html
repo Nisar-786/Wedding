@@ -20,6 +20,7 @@
   .reveal.in{opacity:1;transform:none}
   .nojs .reveal{opacity:1;transform:none}
   
+  body:focus{outline:none}
   *{-webkit-tap-highlight-color:transparent}
   button,.btn,a{outline:none}
   button:focus,.btn:focus,a:focus{outline:none}
@@ -139,7 +140,7 @@
     padding:10px 18px;font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:.15em;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 </style>
 </head>
-<body>
+<body tabindex="-1">
 
 <div class="cover" id="cover">
   <div class="door l"></div>
@@ -259,7 +260,6 @@ const INVITE = {
   weddingDateText: "Thursday, April 8, 2027 • 11:30 AM",
   venue: { name:"Rashaj Royale", address:"Chembakamangalam, Thonnakkal, Thiruvananthapuram",
            map:"https://maps.app.goo.gl/v5WVyTQi31J56M8R9" },
-  whatsappNumber: "919778389182",   // country code + number, no + or spaces
   music: "Wedding Invitation song.mp3"               // e.g. "music/nasheed.mp3"
 };
 /* ===================================================== */
@@ -607,7 +607,7 @@ let rw=innerWidth, rt;
 addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(innerWidth===rw) return; rw=innerWidth;
   if($('cover').classList.contains('gone')){ drawCurtains(1); drawValance(); drawGarden(); } else paintAll(); },200); });
 
-/* ---------- automatic scrolling: pauses on touch, stops at the RSVP form ---------- */
+/* ---------- automatic scrolling: pauses on touch, runs to the end of the page ---------- */
 const SCROLL_SPEED=55;          // pixels per second: raise for faster
 function autoScroll(){
   if(calm) return;
@@ -619,7 +619,7 @@ function autoScroll(){
   $('rsvpForm').addEventListener('focusin',()=>{ done=true; });
   requestAnimationFrame(function move(now){
     const dt=last?Math.min(.05,(now-last)/1000):0; last=now;
-    const stop=Math.min(document.querySelector('.rsvp').offsetTop, document.documentElement.scrollHeight-innerHeight);
+    const stop=document.documentElement.scrollHeight-innerHeight-1;   // bottom of the page
     if(hold||now<until) y=scrollY;
     else { y=Math.min(stop,y+SCROLL_SPEED*dt); window.scrollTo({top:y,behavior:'instant'}); if(y>=stop) done=true; }
     if(!done) requestAnimationFrame(move);
