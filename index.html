@@ -607,6 +607,25 @@ let rw=innerWidth, rt;
 addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(innerWidth===rw) return; rw=innerWidth;
   if($('cover').classList.contains('gone')){ drawCurtains(1); drawValance(); drawGarden(); } else paintAll(); },200); });
 
+/* ---------- automatic scrolling: pauses on touch, stops at the RSVP form ---------- */
+const SCROLL_SPEED=55;          // pixels per second: raise for faster
+function autoScroll(){
+  if(calm) return;
+  let y=scrollY, last=0, hold=false, until=0, done=false;
+  const pause=()=>{ until=performance.now()+4000; };
+  addEventListener('touchstart',()=>{ hold=true; },{passive:true});
+  for(const ev of ['touchend','touchcancel']) addEventListener(ev,()=>{ hold=false; pause(); },{passive:true});
+  for(const ev of ['wheel','mousedown','keydown']) addEventListener(ev,pause,{passive:true});
+  $('rsvpForm').addEventListener('focusin',()=>{ done=true; });
+  requestAnimationFrame(function move(now){
+    const dt=last?Math.min(.05,(now-last)/1000):0; last=now;
+    const stop=Math.min(document.querySelector('.rsvp').offsetTop, document.documentElement.scrollHeight-innerHeight);
+    if(hold||now<until) y=scrollY;
+    else { y=Math.min(stop,y+SCROLL_SPEED*dt); window.scrollTo({top:y,behavior:'instant'}); if(y>=stop) done=true; }
+    if(!done) requestAnimationFrame(move);
+  });
+}
+
 /* sequence: doors -> curtains -> names */
 document.querySelectorAll('.hero .intro').forEach((el,i)=>el.style.transitionDelay=(i*.4)+'s');
 let opened=false;
@@ -625,6 +644,7 @@ function openInvite(){
       $('cover').classList.add('gone');
       $('hero').classList.add('show');
       document.body.style.overflow='';
+      setTimeout(autoScroll,4500);      // time to read the names first
     });
   },wait);
 }
